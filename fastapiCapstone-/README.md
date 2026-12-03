@@ -35,6 +35,7 @@ python -m examples.async_probe_demo
 - `POST /devices` registers a device and returns `201`.
 - `GET /devices` lists devices and optionally accepts `status`, `device_type`, `search` (case-insensitive match against device ID, name, or IP), `limit` (1-100), and `offset` (0 or greater). Results are sorted by device ID before pagination. Without pagination parameters, all matching devices are returned; an offset without a limit uses the default page size of 20.
 - `GET /devices/summary` returns device totals, status counts, and sorted unique device types.
+- `GET /analytics/devices` returns read-only aggregate device/type/status counts, alert totals per device, devices with repeated alerts, and each device's latest alert.
 - `GET /devices/{device_id}` retrieves a device.
 - `PATCH /devices/{device_id}/status` updates a device to `online` or `offline`.
 - `GET /alerts` lists offline alerts. An alert is created when an existing device changes from `online` to `offline`.
@@ -43,6 +44,8 @@ python -m examples.async_probe_demo
 Device types are `router`, `switch`, or `server`; IP addresses must be IPv4. Status defaults to `online` when omitted during registration.
 
 Seed the 15 demo devices from the project root with `python -m scripts.seed_devices`. Existing records with a matching demo name or IP address are skipped; new rows receive UUID device IDs.
+
+For the Hands-on 7 alert analytics demonstration, back up `netpulse.db` before running `python -m scripts.demo_alerts seed`. The seed adds only three alerts marked `[DEMO:NETPULSE-ALERTS:v1]`, skips them on repeat runs, and requires the existing `RTR-201` and `RTR-203` devices. Remove only those marked rows with `python -m scripts.demo_alerts cleanup`.
 
 ## Tests
 

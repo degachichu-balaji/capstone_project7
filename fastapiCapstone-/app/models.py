@@ -46,6 +46,38 @@ class DeviceSummary(BaseModel):
 	device_types: list[DeviceType]
 
 
+class DeviceTypeStatusCount(BaseModel):
+	device_type: DeviceType
+	status: DeviceStatus
+	count: int
+
+
+class DeviceAlertCount(BaseModel):
+	device_id: str
+	name: str
+	device_type: DeviceType
+	status: DeviceStatus
+	alert_count: int
+
+
+class LatestDeviceAlert(BaseModel):
+	id: int
+	device_id: str
+	message: str
+	timestamp: datetime
+
+
+class DeviceAnalyticsResponse(BaseModel):
+	total_devices: int
+	online_count: int
+	offline_count: int
+	counts_by_type_and_status: list[DeviceTypeStatusCount]
+	total_alerts: int
+	alert_counts_per_device: list[DeviceAlertCount]
+	repeated_alert_devices: list[DeviceAlertCount]
+	latest_alerts: list[LatestDeviceAlert]
+
+
 class StatusUpdate(BaseModel):
 	model_config = ConfigDict(json_schema_extra={"examples": [{"status": "offline"}]})
 

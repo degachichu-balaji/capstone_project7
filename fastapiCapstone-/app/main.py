@@ -13,6 +13,7 @@ from app.logging_config import (
 	configure_logging,
 	safe_device_id,
 )
+from app.routes.analytics import router as analytics_router
 from app.routes.alerts import router as alerts_router
 from app.routes.devices import router as devices_router
 from app.routes.health import router as health_router
@@ -101,3 +102,4 @@ async def device_not_found_handler(
 app.include_router(devices_router)
 app.include_router(alerts_router)
 app.include_router(health_router)
+app.include_router(analytics_router)
