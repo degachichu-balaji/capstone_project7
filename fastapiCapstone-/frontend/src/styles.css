@@ -11,7 +11,7 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 360px; min-height: 100vh; }
+body { margin: 0; min-width: 0; min-height: 100vh; }
 button, a { font: inherit; }
 input, select, button { font: inherit; }
 
@@ -214,4 +214,42 @@ td:first-child { display: flex; align-items: center; gap: 10px; color: #273246; 
   .registration-actions { flex-direction: column-reverse; }
   .registration-actions button { width: 100%; }
   .updated-label { margin-top: 0; }
+}
+
+.login-page { min-height: 100vh; display: flex; flex-direction: column; color: #eaf5ff; background: repeating-linear-gradient(90deg, transparent 0 79px, rgb(111 195 224 / 4%) 80px), linear-gradient(145deg, #0b1c2a, #123f54 65%, #185c68); }
+.login-header, .login-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 26px 6%; }
+.login-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
+.login-brand-icon { width: 36px; height: 36px; display: grid; place-items: center; color: #082435; background: #64d5e0; border-radius: 6px; }
+.login-header-label, .login-footer { color: #9ebcc8; font-size: 10px; font-weight: 700; }
+.login-layout { display: grid; flex: 1; place-items: center; padding: 32px 20px; }
+.login-panel { width: min(100%, 430px); padding: 38px; color: #1c3041; background: #fff; border-top: 4px solid #45c6d3; border-radius: 6px; box-shadow: 0 24px 70px rgb(3 18 29 / 25%); }
+.login-kicker { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; color: #087c8e; font-size: 10px; font-weight: 800; }
+.login-kicker span { width: 8px; height: 8px; border-radius: 50%; background: #28b4c3; }
+.login-panel h1 { margin: 0 0 8px; color: #102b3e; font: 800 28px "Segoe UI", sans-serif; letter-spacing: 0; }
+.login-subtitle { margin: 0 0 30px; color: #6b7e89; font-size: 14px; }
+.login-form { display: grid; gap: 10px; }
+.login-form label { margin-top: 8px; color: #334d5c; font-size: 12px; font-weight: 700; }
+.login-form input { width: 100%; height: 46px; padding: 0 13px; border: 1px solid #c8d6dd; border-radius: 5px; background: #fbfdfe; color: #173144; outline: none; }
+.login-form input:focus { border-color: #168fa4; box-shadow: 0 0 0 3px rgb(22 143 164 / 16%); }
+.password-field { position: relative; }
+.password-field input { padding-right: 50px; }
+.password-toggle { position: absolute; top: 3px; right: 3px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; color: #51717e; background: transparent; cursor: pointer; }
+.login-submit { display: flex; align-items: center; justify-content: space-between; height: 48px; margin-top: 14px; padding: 0 16px; border: 0; border-radius: 5px; color: #fff; background: #116989; font-weight: 700; cursor: pointer; }
+.login-submit:hover:not(:disabled) { background: #0c5876; }
+.login-submit:disabled { opacity: .7; cursor: wait; }
+.login-error { margin: 5px 0 0; color: #a82b37; font-size: 12px; }
+.login-security { display: flex; align-items: center; gap: 8px; margin-top: 26px; padding-top: 20px; border-top: 1px solid #e6eef1; color: #6b7e89; font-size: 11px; }
+.login-footer { border-top: 1px solid rgb(179 222 232 / 15%); }
+.account-controls { display: flex; align-items: center; gap: 12px; min-width: 0; max-width: 60%; }
+.account-identity { display: grid; min-width: 0; text-align: right; }
+.account-identity strong { overflow: hidden; color: #273246; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.account-identity span { color: #738295; font-size: 11px; text-transform: capitalize; }
+.logout-button, .status-action { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1px solid #dfe4ed; border-radius: 6px; color: #496476; background: #fff; cursor: pointer; }
+.logout-button:hover, .status-action:hover:not(:disabled) { background: #edf5f8; }
+.status-action:disabled { opacity: .5; cursor: wait; }
+@media (max-width: 520px) {
+  .login-header, .login-footer { padding: 20px; }
+  .login-header-label { display: none; }
+  .login-panel { padding: 28px 22px; }
+  .login-panel h1 { font-size: 24px; }
 }

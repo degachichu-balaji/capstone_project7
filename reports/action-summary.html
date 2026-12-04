@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project action summary</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202a30;
+      --muted: #56636a;
+      --line: #d7deda;
+      --paper: #fff;
+      --green: #23725c;
+      --blue: #315d8a;
+      --amber: #94620f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: repeating-linear-gradient(0deg, #f3f6f4 0, #f3f6f4 31px, #eaf0ed 32px);
+      font-family: "Trebuchet MS", sans-serif;
+      line-height: 1.55;
+    }
+    main { max-width: 880px; margin: 0 auto; padding: 52px 24px 72px; }
+    header { border-bottom: 2px solid var(--ink); padding-bottom: 24px; margin-bottom: 28px; }
+    .eyebrow { color: var(--green); font-size: 0.75rem; font-weight: bold; text-transform: uppercase; }
+    h1 { font-family: Georgia, serif; font-size: 2.5rem; line-height: 1.1; margin: 10px 0; }
+    .intro, .meta { color: var(--muted); margin: 0; }
+    .meta { font-size: 0.85rem; margin-top: 14px; }
+    .actions { display: grid; gap: 12px; }
+    article {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 16px;
+      padding: 20px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+    }
+    .number { color: var(--accent); font-family: Georgia, serif; font-size: 1.5rem; font-weight: bold; }
+    .heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    h2 { font-size: 1.05rem; margin: 0; }
+    .status { color: var(--accent); font-size: 0.75rem; font-weight: bold; text-transform: uppercase; }
+    article p { color: var(--muted); margin: 7px 0 0; }
+    .pass { --accent: var(--green); }
+    .info { --accent: var(--blue); }
+    .attention { --accent: var(--amber); }
+    code { color: var(--ink); overflow-wrap: anywhere; }
+    a { color: #245c81; }
+    footer { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 16px; color: var(--muted); font-size: 0.85rem; }
+    @media (max-width: 520px) {
+      main { padding: 32px 16px 48px; }
+      h1 { font-size: 2rem; }
+      article { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">Project activity / latest five</div>
+      <h1>Action summary</h1>
+      <p class="intro">Baseline checks for the FastAPI service and dashboard.</p>
+      <p class="meta">4 December 2026 &nbsp; | &nbsp; Most recent first</p>
+    </header>
+
+    <section class="actions" aria-label="Recent actions">
+      <article class="info">
+        <div class="number">01</div>
+        <div><div class="heading"><h2>Created the baseline commit</h2><span class="status">Recorded</span></div>
+          <p>Committed the baseline report as <code>813eb7e</code>. Existing virtual-environment changes were left uncommitted.</p></div>
+      </article>
+      <article class="info">
+        <div class="number">02</div>
+        <div><div class="heading"><h2>Inspected integration and repository state</h2><span class="status">Reviewed</span></div>
+          <p>Checked frontend request paths, Vite proxy configuration, backend route registration, and tracked environment files. Browser and live integration behavior were not tested.</p></div>
+      </article>
+      <article class="pass">
+        <div class="number">03</div>
+        <div><div class="heading"><h2>Built the frontend</h2><span class="status">Passed</span></div>
+          <p><code>npm run build</code> completed TypeScript checking and the Vite production build. No automated frontend test script is configured.</p></div>
+      </article>
+      <article class="pass">
+        <div class="number">04</div>
+        <div><div class="heading"><h2>Ran the backend tests</h2><span class="status">28 passed</span></div>
+          <p>The complete backend pytest suite passed using the root virtual environment after installing the declared requirements.</p></div>
+      </article>
+      <article class="attention">
+        <div class="number">05</div>
+        <div><div class="heading"><h2>Installed missing dependencies</h2><span class="status">Attention noted</span></div>
+          <p>Initial checks found missing Python and frontend packages. Dependencies were installed; npm reported zero vulnerabilities and an esbuild install-script warning.</p></div>
+      </article>
+    </section>
+
+    <footer>Details and limitations are recorded in the <a href="../fastapiCapstone-/BASELINE.md">baseline report</a>.</footer>
+  </main>
+</body>
+</html>

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Query, status
 import structlog
 
+from app.auth import get_current_user, require_admin
 from app.config import MAX_PAGE_SIZE
 from app.dependencies import get_device_service
 from app.logging_config import safe_device_id
@@ -16,7 +17,7 @@ from app.services.device_service import DeviceService
 from app.services.probe import simulate_device_probe
 
 
-router = APIRouter(prefix="/devices", tags=["devices"])
+router = APIRouter(prefix="/devices", tags=["devices"], dependencies=[Depends(get_current_user)])
 logger = structlog.get_logger(__name__)
 
 
@@ -25,6 +26,7 @@ logger = structlog.get_logger(__name__)
 	response_model=DeviceResponse,
 	status_code=status.HTTP_201_CREATED,
 	responses={409: {"description": "A device with this ID already exists"}},
+	dependencies=[Depends(require_admin)],
 )
 def register_device(
 	device: DeviceCreate,
@@ -87,6 +89,7 @@ async def probe_device(
 	"/{device_id}/status",
 	response_model=DeviceResponse,
 	responses={404: {"description": "Device not found"}},
+	dependencies=[Depends(require_admin)],
 )
 def update_device_status(
 	device_id: str,

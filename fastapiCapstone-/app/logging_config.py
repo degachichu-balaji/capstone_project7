@@ -8,7 +8,10 @@ import structlog
 
 _REQUEST_ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{1,64}\Z")
 _SAFE_DEVICE_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,63}\Z")
-_SENSITIVE_FIELD_NAMES = {"password", "token", "api_key", "authorization", "secret"}
+_SENSITIVE_FIELD_NAMES = {
+	"password", "hashed_password", "token", "access_token", "refresh_token",
+	"api_key", "authorization", "secret",
+}
 _configured = False
 
 

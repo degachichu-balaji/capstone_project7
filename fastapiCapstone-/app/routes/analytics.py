@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends
 
+from app.auth import get_current_user
 from app.dependencies import get_analytics_repository
 from app.models import DeviceAnalyticsResponse
 from app.repositories.sqlalchemy_analytics_repository import (
@@ -7,7 +8,7 @@ from app.repositories.sqlalchemy_analytics_repository import (
 )
 
 
-router = APIRouter(prefix="/analytics", tags=["analytics"])
+router = APIRouter(prefix="/analytics", tags=["analytics"], dependencies=[Depends(get_current_user)])
 
 
 @router.get("/devices", response_model=DeviceAnalyticsResponse)

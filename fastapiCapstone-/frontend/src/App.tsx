@@ -1,4 +1,9 @@
 import { FormEvent, useEffect, useState } from "react";
+import { LogOut, Power } from "lucide-react";
+import { ApiClient } from "./api";
+import { UserProfile } from "./auth-types";
+import { useAuth } from "./AuthContext";
+import LoginPage from "./LoginPage";
 
 type DeviceStatus = "online" | "offline";
 type DeviceType = "router" | "switch" | "server";
@@ -151,46 +156,12 @@ function isLatestDeviceAlert(value: unknown): value is LatestDeviceAlert {
   );
 }
 
-async function getResponseError(response: Response, label: string): Promise<Error> {
-  let detail = `HTTP ${response.status}`;
-  try {
-    const body: unknown = await response.json();
-    if (typeof body === "object" && body !== null && "detail" in body) {
-      if (typeof body.detail === "string") {
-        detail = body.detail;
-      }
-    }
-  } catch {
-    // Keep the HTTP status when the server does not return JSON.
-  }
-  return new Error(`${label}: ${detail}`);
-}
-
-async function responseError(response: Response): Promise<string> {
-  try {
-    const body: unknown = await response.json();
-    if (typeof body === "object" && body !== null && "detail" in body) {
-      const detail = body.detail;
-      if (typeof detail === "string") {
-        return detail;
-      }
-      if (Array.isArray(detail)) {
-        return detail
-          .map((item) =>
-            typeof item === "object" && item !== null && "msg" in item
-              ? String(item.msg)
-              : "Invalid field",
-          )
-          .join(" ");
-      }
-    }
-  } catch {
-    return `Request failed with HTTP ${response.status}.`;
-  }
-  return `Request failed with HTTP ${response.status}.`;
-}
-
 function App() {
+  const { session, logout } = useAuth();
+  return session ? <Dashboard user={session.user} api={session.api} logout={logout} /> : <LoginPage />;
+}
+
+function Dashboard({ user, api, logout }: { user: UserProfile; api: ApiClient; logout: () => void }) {
   const [devices, setDevices] = useState<Device[]>([]);
   const [summary, setSummary] = useState<DeviceSummary | null>(null);
   const [analytics, setAnalytics] = useState<DeviceAnalytics | null>(null);
@@ -207,6 +178,9 @@ function App() {
   const [submitting, setSubmitting] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [updatingDevice, setUpdatingDevice] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const isAdmin = user.role === "admin";
 
   useEffect(() => {
     if (!isFormOpen) {
@@ -238,9 +212,9 @@ function App() {
       const query = params.size > 0 ? `?${params.toString()}` : "";
 
       const results = await Promise.allSettled([
-        fetch(`/devices${query}`, { signal: controller.signal }),
-        fetch("/devices/summary", { signal: controller.signal }),
-        fetch("/analytics/devices", { signal: controller.signal }),
+        api.request(`/devices${query}`, { signal: controller.signal }),
+        api.request("/devices/summary", { signal: controller.signal }),
+        api.request("/analytics/devices", { signal: controller.signal }),
       ]);
 
       if (controller.signal.aborted) {
@@ -252,19 +226,10 @@ function App() {
         if (deviceResult.status === "rejected") throw deviceResult.reason;
         if (summaryResult.status === "rejected") throw summaryResult.reason;
 
-        const [deviceResponse, summaryResponse] = [
+        const [devicePayload, summaryPayload] = [
           deviceResult.value,
           summaryResult.value,
         ];
-        if (!deviceResponse.ok) {
-          throw await getResponseError(deviceResponse, "Device service failed");
-        }
-        if (!summaryResponse.ok) {
-          throw await getResponseError(summaryResponse, "Summary service failed");
-        }
-
-        const [devicePayload, summaryPayload]: [unknown, unknown] =
-          await Promise.all([deviceResponse.json(), summaryResponse.json()]);
         if (!Array.isArray(devicePayload) || !devicePayload.every(isDevice)) {
           throw new Error("Device service returned an unexpected response.");
         }
@@ -274,11 +239,11 @@ function App() {
         setDevices(devicePayload);
         setSummary(summaryPayload);
       } catch (reason) {
-        if (reason instanceof Error && reason.name !== "AbortError") {
+        if (!controller.signal.aborted && reason instanceof Error && reason.name !== "AbortError") {
           setError(reason.message || "Unable to load devices.");
         }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
 
       const analyticsResult = results[2];
@@ -286,30 +251,24 @@ function App() {
         if (analyticsResult.status === "rejected") {
           throw analyticsResult.reason;
         }
-        if (!analyticsResult.value.ok) {
-          throw await getResponseError(
-            analyticsResult.value,
-            "Device analytics failed",
-          );
-        }
-        const analyticsPayload: unknown = await analyticsResult.value.json();
+        const analyticsPayload = analyticsResult.value;
         if (!isDeviceAnalytics(analyticsPayload)) {
           throw new Error("Analytics service returned an unexpected response.");
         }
         setAnalytics(analyticsPayload);
       } catch (reason) {
-        if (reason instanceof Error && reason.name !== "AbortError") {
+        if (!controller.signal.aborted && reason instanceof Error && reason.name !== "AbortError") {
           setAnalytics(null);
           setAnalyticsError(reason.message || "Unable to load analytics.");
         }
       } finally {
-        setAnalyticsLoading(false);
+        if (!controller.signal.aborted) setAnalyticsLoading(false);
       }
     }
 
     void loadDashboard();
     return () => controller.abort();
-  }, [search, statusFilter, typeFilter, refreshKey]);
+  }, [api, search, statusFilter, typeFilter, refreshKey]);
 
   async function registerDevice(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -330,17 +289,11 @@ function App() {
     setSubmitting(true);
 
     try {
-      const response = await fetch("/devices", {
+      const responseBody = await api.request("/devices", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(requestBody),
       });
-      if (!response.ok) {
-        setFormError(await responseError(response));
-        return;
-      }
-
-      const responseBody: unknown = await response.json();
       if (!isDevice(responseBody)) {
         throw new Error("Device service returned an unexpected response.");
       }
@@ -353,15 +306,29 @@ function App() {
       setTypeFilter("all");
       setRefreshKey((key) => key + 1);
     } catch (reason) {
-      if (reason instanceof Error) {
-        setFormError(
-          reason instanceof TypeError
-            ? "Unable to reach the NetPulse API. Check the connection and try again."
-            : reason.message || "Unable to register the device.",
-        );
+      if (reason instanceof Error && reason.name !== "AbortError") {
+        setFormError(reason.message || "Unable to register the device.");
       }
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function changeStatus(device: Device) {
+    if (!isAdmin || updatingDevice) return;
+    setUpdatingDevice(device.device_id);
+    setActionError(null);
+    try {
+      await api.request(`/devices/${encodeURIComponent(device.device_id)}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: device.status === "online" ? "offline" : "online" }),
+      });
+      setRefreshKey((key) => key + 1);
+    } catch (reason) {
+      if (reason instanceof Error && reason.name !== "AbortError") setActionError(reason.message);
+    } finally {
+      setUpdatingDevice(null);
     }
   }
 
@@ -389,9 +356,9 @@ function App() {
           </span>
           <span>NetPulse</span>
         </a>
-        <div className="system-status">
-          <span className="live-dot" aria-hidden="true" />
-          Network overview
+        <div className="account-controls">
+          <div className="account-identity"><strong>{user.username}</strong><span>{user.role}</span></div>
+          <button type="button" className="logout-button" onClick={logout} aria-label="Log out" title="Log out"><LogOut size={18} aria-hidden="true" /></button>
         </div>
       </header>
 
@@ -407,18 +374,19 @@ function App() {
             Live inventory
           </div>
         </div>
-        <div className="dashboard-actions">
+        {isAdmin && <div className="dashboard-actions">
           <button className="primary-button add-device-button" type="button" onClick={openRegistrationForm}>
             <span aria-hidden="true">+</span>
             Add Device
           </button>
-        </div>
+        </div>}
         {success && <p className="form-feedback form-success" role="status">{success}</p>}
+        {actionError && <p className="form-feedback form-error" role="alert">{actionError}</p>}
 
         {error ? (
           <div className="message error-message" role="alert">
             <strong>Couldn’t load the device inventory.</strong>
-            <span>{error}. Check that the NetPulse API is running, then refresh.</span>
+            <span>{error}</span>
           </div>
         ) : (
           <>
@@ -533,6 +501,7 @@ function App() {
                         <th scope="col">Type</th>
                         <th scope="col">IP address</th>
                         <th scope="col">Status</th>
+                        {isAdmin && <th scope="col">Action</th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -557,6 +526,7 @@ function App() {
                               {device.status}
                             </span>
                           </td>
+                          {isAdmin && <td><button className="status-action" type="button" disabled={updatingDevice !== null} onClick={() => void changeStatus(device)} aria-label={`Set ${device.device_id} ${device.status === "online" ? "offline" : "online"}`} title={`Set ${device.status === "online" ? "offline" : "online"}`}><Power size={16} aria-hidden="true" /></button></td>}
                         </tr>
                       ))}
                     </tbody>
@@ -568,7 +538,7 @@ function App() {
         )}
         <footer className="footer">NetPulse <span>·</span> Network monitoring</footer>
       </section>
-      {isFormOpen && (
+      {isAdmin && isFormOpen && (
         <div
           className="registration-overlay"
           onMouseDown={(event) => {

@@ -4,3 +4,7 @@ pydantic
 pytest
 SQLAlchemy>=2,<3
 structlog
+PyJWT
+pwdlib[argon2]
+python-dotenv
+httpx

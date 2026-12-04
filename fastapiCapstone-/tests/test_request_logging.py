@@ -28,12 +28,16 @@ def test_json_logging_redacts_sensitive_exact_fields() -> None:
 		"redaction_demo",
 		token="DEMO-DO-NOT-USE",
 		ToKeN="DEMO-CASE-INSENSITIVE",
+		access_token="DEMO-ACCESS-TOKEN",
+		hashed_password="DEMO-PASSWORD-HASH",
 		device_id="RTRTEST",
 	)
 	logged_event = json.loads(output.getvalue())
 
 	assert logged_event["token"] == "***"
 	assert logged_event["ToKeN"] == "***"
+	assert logged_event["access_token"] == "***"
+	assert logged_event["hashed_password"] == "***"
 	assert logged_event["device_id"] == "RTRTEST"
 	assert logged_event["event"] == "redaction_demo"
 

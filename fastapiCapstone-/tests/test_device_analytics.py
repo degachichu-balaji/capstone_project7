@@ -8,6 +8,7 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+from app.auth import get_current_user
 from app.db.database import Base, get_session
 import app.db.models
 from app.db.models import AlertRow, DeviceRow
@@ -222,6 +223,7 @@ def test_analytics_endpoint_returns_json_and_request_id(
 	populated_analytics_sessions, monkeypatch
 ) -> None:
 	use_test_sessions(monkeypatch, populated_analytics_sessions)
+	monkeypatch.setitem(app.dependency_overrides, get_current_user, lambda: None)
 	try:
 		status_code, headers, body = asgi_get("/analytics/devices")
 	finally:
